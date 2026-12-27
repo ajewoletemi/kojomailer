@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kojo Mailer Services</title><style>*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}body{margin:0;background:#0b0b12;color:#e9e9f0}button{cursor:pointer}.wrap{max-width:1100px;margin:0 auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:22px;font-weight:900}.logo span{color:#a855f7}.badge{background:#1e1b2e;border:1px solid #333;padding:6px 10px;border-radius:99px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.card{background:#14141f;border:1px solid #262637;border-radius:18px;padding:16px}.card h3{margin:0 0 6px}.muted{color:#9a9ab0;font-size:13px}.stat{font-size:32px;font-weight:900}.field{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#0f0f18;color:#fff;margin:6px 0}.btn{background:#7c3aed;color:#fff;border:none;padding:12px 16px;border-radius:12px;font-weight:800;width:100%}.btn2{background:#1e1b2e;color:#fff;border:1px solid #333;padding:10px 14px;border-radius:12px;font-weight:700}.row{display:flex;gap:8px}.tabs{display:flex;gap:8px;margin:14px 0}.tab{background:#1e1b2e;border:1px solid #333;color:#fff;padding:9px 14px;border-radius:99px}.tab.active{background:#7c3aed;border-color:#7c3aed}.table{width:100%;border-collapse:collapse;font-size:13px}.table td,.table th{padding:10px;border-bottom:1px solid #262637;text-align:left}.ok{color:#22c55e}.bad{color:#ef4444}.log{background:#000;border-radius:12px;padding:12px;height:180px;overflow:auto;font-family:monospace;font-size:12px;color:#a7f3d0}.progress{height:10px;background:#262637;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#a855f7}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style></head><body><div class="wrap">
+<div class="top"><div class="logo">KOJO <span>MAILER</span> SERVICES</div><div class="badge" id="smtpStatus">SMTP: Not Connected</div></div>
+<p class="muted">Legit campaigns only — opted-in contacts, unsubscribe in every mail, SMTP with your verified domain.</p>
+
+<div class="grid">
+<div class="card"><h3>📊 Overview</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div><div class="muted">Subscribed</div><div class="stat" id="statSub">0</div></div><div><div class="muted">Total Contacts</div><div class="stat" id="statTotal">0</div></div><div><div class="muted">Unsubscribed</div><div class="stat" id="statUnsub">0</div></div><div><div class="muted">Campaigns</div><div class="stat" id="statCamp">0</div></div></div></div>
+<div class="card"><h3>⚙️ SMTP Setup</h3><p class="muted">Keys stay on your server, never in browser. Use App Password for Gmail.</p>
+<input class="field" id="smtpHost" placeholder="SMTP Host — e.g. smtp.gmail.com / smtp-relay.brevo.com">
+<div class="row"><input class="field" id="smtpPort" placeholder="Port — 587" value="587"><select class="field" id="smtpSecure"><option value="false">STARTTLS (587)</option><option value="true">SSL (465)</option></select></div>
+<input class="field" id="smtpUser" placeholder="SMTP Username / Email">
+<input class="field" id="smtpPass" type="password" placeholder="SMTP Password / App Password">
+<input class="field" id="smtpFromName" placeholder="From Name — Kojo Mailer Services" value="Kojo Mailer Services">
+<input class="field" id="smtpFrom" placeholder="From Email — must be verified in your SMTP provider">
+<button class="btn" onclick="saveSmtp()">Connect & Verify SMTP</button><p class="muted" id="smtpMsg" style="margin:8px 0 0"></p>
+<p class="muted" style="margin-top:10px"><b>Presets:</b> Gmail: smtp.gmail.com:587 • Brevo: smtp-relay.brevo.com:587 • SendGrid: smtp.sendgrid.net:587 • SES: email-smtp.<i>region</i>.amazonaws.com:587<br>For Gmail you MUST use App Password, not normal password. Enable 2FA → Google → App Passwords.</p></div>
+</div>
+
+<div class="card"><h3>📨 New Campaign</h3>
+<input class="field" id="campSubject" placeholder="Subject — e.g. New Prices This Week">
+<textarea class="field" id="campHtml" rows="6" placeholder="Email HTML / text...&#10;Hello {{name}},&#10;&#10;Thanks for subscribing..."></textarea>
+<div class="row"><button class="btn" onclick="createCamp()">Save Campaign</button><button class="btn2" onclick="testSend()">Send Test To Me</button></div>
+<p class="muted" id="campMsg"></p>
+<div id="campList"></div></div>
+
+<div class="card"><h3>📤 Sending</h3><div class="flex" style="display:flex;justify-content:space-between"><span id="sendInfo">Idle</span><span id="sendPct"></span></div><div class="progress" style="margin:10px 0"><i id="sendBar" style="width:0%"></i></div><div class="row"><button class="btn2" onclick="pauseSend()">⏸ Pause</button><button class="btn2" onclick="resumeSend()">▶ Resume</button><button class="btn2" style="color:#f87171" onclick="stopSend()">⏹ Stop</button></div><div class="log" id="sendLog">Logs will appear here...</div></div>
+
+<div class="tabs"><button class="tab active" onclick="showTab('contacts',this)">👥 Audience</button><button class="tab" onclick="showTab('deliver',this)">✅ Deliverability</button></div>
+
+<div id="tab-contacts" class="card"><h3>Add Contact — Opt-in Only</h3>
+<div class="row"><input class="field" id="cEmail" placeholder="Email"><input class="field" id="cName" placeholder="Name"></div>
+<label style="font-size:13px"><input type="checkbox" id="cConsent"> I confirm this person opted in to receive emails from me. I have proof.</label>
+<button class="btn" style="margin-top:8px" onclick="addContact()">Add Contact</button>
+<p class="muted" style="margin-top:10px">Bulk Import (one per line, opted-in only):</p>
+<textarea class="field" id="bulkEmails" rows="4" placeholder="a@example.com&#10;b@example.com"></textarea>
+<label style="font-size:13px"><input type="checkbox" id="bulkConsent"> I confirm ALL these contacts opted in.</label>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="importContacts()">Import Contacts</button>
+<div id="contactsList" style="margin-top:12px"></div></div>
+
+<div id="tab-deliver" class="card" style="display:none"><h3>Deliverability Checklist</h3><ul class="muted" style="line-height:1.9">
+<li>✅ From domain verified in your SMTP provider (SPF / DKIM)</li>
+<li>✅ DMARC record set: <code>v=DMARC1; p=none;</code> to start</li>
+<li>✅ Every mail includes Unsubscribe link (auto-added)</li>
+<li>✅ Physical address in footer (auto-added)</li>
+<li>✅ No purchased / scraped lists — only opt-in</li>
+<li>✅ Warm up: start with 50-100/day, increase slowly</li>
+<li>❌ Do NOT use URL shorteners, all-caps subject, or misleading From name</li>
+</ul><p class="muted">If Gmail puts you in spam, check: <b>Google Postmaster Tools</b> + your SPF/DKIM in your DNS.</p></div>
+
+<p class="muted" style="text-align:center;margin-top:14px">Kojo Mailer Services • Send only to people who asked to hear from you. Respect unsubscribes.</p>
+</div>
+<script>
+const API='';
+async function api(p,m,b){let r=await fetch(API+p,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json()}
+async function refresh(){
+ let s=await api('/api/status'); document.getElementById('statTotal').textContent=s.contactsCount; document.getElementById('statSub').textContent=s.subscribed; document.getElementById('statUnsub').textContent=s.unsubCount;
+ let c=await api('/api/contacts'); document.getElementById('contactsList').innerHTML=c.contacts.map(x=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #262637"><span><b>${x.email}</b> <span class="muted">${x.name||''} • ${x.status}</span></span><button class="btn2" onclick="delContact(${x.id})">Delete</button></div>`).join('')||'<p class="muted">No contacts yet</p>';
+ let camps=await api('/api/campaigns'); document.getElementById('statCamp').textContent=camps.campaigns.length;
+ document.getElementById('campList').innerHTML=camps.campaigns.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #262637"><div><b>${x.subject}</b><br><span class="muted">${x.status} • Sent ${x.sent||0}</span></div><button class="btn" style="width:auto" onclick="sendCamp(${x.id})">Send Now →</button></div>`).join('')||'<p class="muted">No campaigns yet</p>';
+ let j=s.job; document.getElementById('sendInfo').textContent=j.active?`Sending ${j.sent}/${j.total} ${j.paused?'(Paused)':''}`:j.total?`Done: ${j.sent} sent, ${j.failed} failed`:'Idle';
+ document.getElementById('sendBar').style.width=j.total?Math.round((j.sent+j.failed)/j.total*100)+'%':'0%';
+ document.getElementById('sendPct').textContent=j.total?Math.round((j.sent+j.failed)/j.total*100)+'%':'';
+ document.getElementById('sendLog').innerHTML=(j.logs||[]).join('<br>')||'Logs will appear here...';
+ let smtp=await api('/api/smtp'); if(smtp.config){document.getElementById('smtpStatus').textContent='SMTP: Connected • '+smtp.config.host; document.getElementById('smtpStatus').style.color='#22c55e'}
+}
+async function saveSmtp(){let r=await api('/api/smtp','POST',{host:document.getElementById('smtpHost').value,port:document.getElementById('smtpPort').value,user:document.getElementById('smtpUser').value,pass:document.getElementById('smtpPass').value,fromName:document.getElementById('smtpFromName').value,fromEmail:document.getElementById('smtpFrom').value,secure:document.getElementById('smtpSecure').value});document.getElementById('smtpMsg').textContent=r.ok?r.message:r.error;document.getElementById('smtpMsg').style.color=r.ok?'#22c55e':'#ef4444';refresh()}
+async function addContact(){let r=await api('/api/contacts','POST',{email:document.getElementById('cEmail').value,name:document.getElementById('cName').value,consent:document.getElementById('cConsent').checked});alert(r.ok?'Contact added':r.error);refresh()}
+async function importContacts(){let r=await api('/api/contacts/import','POST',{emails:document.getElementById('bulkEmails').value,consent:document.getElementById('bulkConsent').checked});alert(r.ok?`Imported ${r.added} contacts`:r.error);refresh()}
+async function delContact(id){await api('/api/contacts/'+id,'DELETE');refresh()}
+async function createCamp(){let r=await api('/api/campaigns','POST',{subject:document.getElementById('campSubject').value,html:document.getElementById('campHtml').value});document.getElementById('campMsg').textContent=r.ok?'Campaign saved. Click Send Now.':r.error;refresh()}
+async function sendCamp(id){if(!confirm('Send this campaign to ALL subscribed contacts?'))return;let r=await api('/api/send/'+id,'POST');alert(r.ok?r.message:r.error);refresh()}
+async function testSend(){alert('Test send: Create campaign, then send to a list with only your own email first to test.')}
+async function pauseSend(){await api('/api/send/pause','POST');refresh()}
+async function resumeSend(){await api('/api/send/resume','POST');refresh()}
+async function stopSend(){await api('/api/send/stop','POST');refresh()}
+function showTab(t,el){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('tab-contacts').style.display=t==='contacts'?'block':'none';document.getElementById('tab-deliver').style.display=t==='deliver'?'block':'none'}
+refresh(); setInterval(refresh,3000);
+</script></body></html>
