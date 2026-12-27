@@ -27,6 +27,7 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;font-size:13px;display:none;z-index:99;max-width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:100}.drawer.open{display:block}.drawer-panel{background:#14151c;width:280px;height:100%;padding:16px}
 .drawer-panel button{width:100%;text-align:left;background:transparent;color:#fff;padding:12px;border-radius:10px;font-size:15px;font-weight:600}.drawer-panel button.active{background:#2563eb}
+.upload-box{border:2px dashed #3a3b46;border-radius:12px;padding:16px;text-align:center;margin:8px 0;background:#0b0d12}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.left{border-right:none}.right{border-top:1px solid #26272f}}
 </style></head><body>
 
@@ -41,6 +42,7 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
   <b style="font-size:18px">Kojo Mailer</b><p style="color:#9ca3af;font-size:12px">Menu</p>
   <button class="active" onclick="gotoSection('composeSec',this)">✉️ Compose & Send</button>
   <button onclick="gotoSection('smtpSec',this)">⚙️ SMTP Setup</button>
+  <button onclick="gotoSection('uploadSec',this)">📤 Upload Email / Contact</button>
   <button onclick="gotoSection('audienceSec',this)">👥 Audience</button>
   <button onclick="gotoSection('logsSec',this)">📋 Logs</button>
   <button onclick="toggleDrawer()" style="background:#26272f;margin-top:12px">✕ Close</button>
@@ -49,29 +51,57 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
 <div class="layout">
 <div class="left">
   <div class="card" id="smtpSec"><h3>⚙️ SMTP Setup</h3><p>Keys stay on server. Use App Password for Gmail.</p>
-    <select class="field" id="preset" onchange="applyPreset()"><option value="">— Choose Preset —</option><option value="brevo">Brevo — smtp-relay.brevo.com</option><option value="gmail">Gmail — smtp.gmail.com</option><option value="sendgrid">SendGrid — smtp.sendgrid.net</option><option value="ses">Amazon SES</option></select>
-    <input class="field" id="smtpHost" placeholder="SMTP Host">
+    <input class="field" id="smtpHost" placeholder="SMTP Host — e.g. smtp.gmail.com">
     <div class="row"><input class="field" id="smtpPort" value="587" placeholder="Port"><select class="field" id="smtpSecure"><option value="false">STARTTLS 587</option><option value="true">SSL 465</option></select></div>
     <input class="field" id="smtpUser" placeholder="SMTP Username / Email">
     <input class="field" id="smtpPass" type="password" placeholder="SMTP Password / App Password">
     <input class="field" id="smtpFromName" value="Kojo Mailer Services" placeholder="From Name">
     <input class="field" id="smtpFrom" placeholder="From Email — verified in provider">
     <button class="btn btn-blue" onclick="saveSmtp()">Connect & Verify SMTP</button><p id="smtpMsg" style="font-size:13px;margin:8px 0 0"></p>
+    <p style="font-size:11px;color:#6b7280;margin-top:8px">Brevo: smtp-relay.brevo.com • Gmail: smtp.gmail.com • SendGrid: smtp.sendgrid.net • SES: email-smtp.region.amazonaws.com</p>
   </div>
 
-  <div class="card" id="composeSec"><h3>✉️ Compose — Like in Video</h3>
+  <div class="card" id="composeSec"><h3>✉️ Compose</h3>
     <label style="font-size:12px;color:#9ca3af">From</label><input class="field" id="fromShow" placeholder="Will use SMTP From Email" disabled>
     <label style="font-size:12px;color:#9ca3af">To — Audience</label>
     <div class="tabs"><button class="tab active" id="tabAll" onclick="setAudience('all',this)">All Subscribed (<span id="countAll">0</span>)</button><button class="tab" onclick="setAudience('test',this)">Test Only</button></div>
     <div id="toChips" style="margin:6px 0"></div>
     <label style="font-size:12px;color:#9ca3af">Subject</label><input class="field" id="campSubject" placeholder="Subject...">
     <label style="font-size:12px;color:#9ca3af">Message</label><textarea class="field" id="campHtml" rows="7" placeholder="Hello,&#10;&#10;Thanks for subscribing...&#10;&#10;Your update here..."></textarea>
-    <label style="font-size:12px;color:#9ca3af">Attachment (name only in demo)</label><input class="field" type="file" id="attachFile" onchange="toast('Attachment selected: '+(this.files[0]?.name||''))">
+    <label style="font-size:12px;color:#9ca3af">Attachment</label><input class="field" type="file" id="attachFile" onchange="toast('Attachment selected: '+(this.files[0]?.name||''))">
     <button class="btn btn-blue" style="margin-top:8px" onclick="saveCampaign()">💾 Save Campaign</button>
     <div style="margin-top:10px"><h3 style="margin-bottom:6px">Saved Campaigns</h3><div id="campList"></div></div>
   </div>
 
-  <div class="card"><h3>📤 Sending Controls — Like Video</h3>
+  <!-- NEW: UPLOAD EMAIL / CONTACT TAB - BEFORE SENDING -->
+  <div class="card" id="uploadSec"><h3>📤 Upload Email / Contact</h3><p>Add contacts before sending</p>
+    <div class="tabs"><button class="tab active" id="uploadTabSingle" onclick="setUploadTab('single',this)">Add Single</button><button class="tab" id="uploadTabFile" onclick="setUploadTab('file',this)">Upload File</button><button class="tab" id="uploadTabPaste" onclick="setUploadTab('paste',this)">Paste List</button></div>
+
+    <div id="uploadSingle">
+      <input class="field" id="cEmail" placeholder="Email — e.g. user@example.com">
+      <input class="field" id="cName" placeholder="Name (optional)">
+      <label style="font-size:13px"><input type="checkbox" id="cConsent"> I confirm this person opted in.</label>
+      <button class="btn btn-purple" style="margin-top:8px" onclick="addContact()">+ Add Contact</button>
+    </div>
+
+    <div id="uploadFile" style="display:none">
+      <div class="upload-box"><div style="font-size:28px">📄</div><b>Upload .csv / .txt file</b><p style="margin:4px 0">One email per line, or CSV with email column</p><input type="file" id="csvFile" accept=".csv,.txt" onchange="handleCsvFile(this)" style="margin-top:8px;color:#fff"></div>
+      <p id="csvInfo" style="font-size:12px;color:#9ca3af"></p>
+      <label style="font-size:13px"><input type="checkbox" id="csvConsent"> I confirm ALL emails in this file opted in.</label>
+      <button class="btn btn-purple" style="margin-top:8px" onclick="importCsvFile()">Upload & Add Contacts</button>
+      <p style="font-size:11px;color:#6b7280;margin-top:6px">Example CSV:<br>email,name<br>ada@example.com,Ada<br>yusuf@example.com,Yusuf</p>
+    </div>
+
+    <div id="uploadPaste" style="display:none">
+      <textarea class="field" id="bulkEmails" rows="5" placeholder="Paste emails — one per line&#10;ada@example.com&#10;yusuf@example.com"></textarea>
+      <label style="font-size:13px"><input type="checkbox" id="bulkConsent"> I confirm ALL opted in.</label>
+      <button class="btn btn-dark" style="margin-top:8px" onclick="importContacts()">Add Pasted Contacts</button>
+    </div>
+
+    <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:13px"><span>Total Contacts: <b id="uploadTotal">0</b></span><span>Subscribed: <b id="uploadSub">0</b></span></div>
+  </div>
+
+  <div class="card"><h3>📤 Sending Controls</h3>
     <div style="display:flex;justify-content:space-between;font-size:13px"><span id="sendInfo">Idle</span><span id="sendPct">0%</span></div>
     <div class="progress"><i id="sendBar" style="width:0%"></i></div>
     <div style="font-size:12px;color:#9ca3af" id="sendDetail">0 / 0 sent</div>
@@ -79,22 +109,12 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
     <button class="btn btn-green" style="margin-top:8px" onclick="resumeSend()">▶ Resume Sending</button>
   </div>
 
-  <div class="card"><h3>✅ Deliverability</h3><p>Like video — check before send</p><ul style="font-size:13px;line-height:1.9;color:#d1d5db;padding-left:18px;margin:8px 0"><li>SMTP Connected: <b id="checkSmtp">❌ No</b></li><li>SPF / DKIM verified in provider</li><li>Unsubscribe auto-added ✅</li><li>Only opted-in contacts ✅</li><li>Warm up: 50-100/day first</li></ul></div>
+  <div class="card"><h3>✅ Deliverability</h3><p>Check before send</p><ul style="font-size:13px;line-height:1.9;color:#d1d5db;padding-left:18px;margin:8px 0"><li>SMTP Connected: <b id="checkSmtp">❌ No</b></li><li>SPF / DKIM verified in provider</li><li>Unsubscribe auto-added ✅</li><li>Only opted-in contacts ✅</li><li>Warm up: 50-100/day first</li></ul></div>
 </div>
 
 <div class="right">
-  <div class="card" id="audienceSec"><h3>👥 Audience — Opt-in Only</h3><p>Add only people who opted in</p>
-    <div class="row"><input class="field" id="cEmail" placeholder="Email"><input class="field" id="cName" placeholder="Name"></div>
-    <label style="font-size:13px"><input type="checkbox" id="cConsent"> I confirm this person opted in.</label>
-    <button class="btn btn-purple" style="margin-top:8px" onclick="addContact()">+ Add Contact</button>
-    <textarea class="field" id="bulkEmails" rows="3" placeholder="Bulk import — one per line&#10;a@example.com&#10;b@example.com"></textarea>
-    <label style="font-size:13px"><input type="checkbox" id="bulkConsent"> I confirm ALL opted in.</label>
-    <button class="btn btn-dark" style="margin-top:8px" onclick="importContacts()">Import</button>
-    <div id="contactsList" style="margin-top:10px"></div>
-  </div>
-
+  <div class="card" id="audienceSec"><h3>👥 Audience</h3><p>All uploaded contacts appear here</p><input class="field" id="searchContact" placeholder="🔍 Search contacts..." oninput="refresh()"><div id="contactsList" style="margin-top:10px"></div></div>
   <div class="card" id="logsSec"><h3>📋 Live Logs</h3><div class="log" id="sendLog">Waiting... Click Send to start.</div><button class="btn btn-dark" style="margin-top:8px" onclick="refresh()">🔄 Refresh</button></div>
-
   <div class="card"><h3>Stats</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center"><div><b style="font-size:22px" id="statSub">0</b><div style="font-size:12px;color:#9ca3af">Subscribed</div></div><div><b style="font-size:22px" id="statSent">0</b><div style="font-size:12px;color:#9ca3af">Sent</div></div><div><b style="font-size:22px;color:#ef4444" id="statFailed">0</b><div style="font-size:12px;color:#9ca3af">Failed</div></div></div></div>
   <p style="text-align:center;color:#6b7280;font-size:12px">Kojo Mailer Services • Only send to opted-in contacts. Unsubscribe in every mail.</p>
 </div>
@@ -103,6 +123,7 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
 <script>
 let localContacts = JSON.parse(localStorage.getItem('kojo_contacts')||'[]');
 let localCampaigns = JSON.parse(localStorage.getItem('kojo_camps')||'[]');
+let pendingCsvText = '';
 let audienceMode='all';
 let currentCampId=null;
 async function api(p,m,b){
@@ -116,16 +137,39 @@ function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style
 function toggleDrawer(){document.getElementById('drawer').classList.toggle('open')}
 function gotoSection(id,btn){document.querySelectorAll('.drawer-panel button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');toggleDrawer();let el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function setAudience(mode,el){audienceMode=mode;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');renderLocal()}
-function applyPreset(){let v=document.getElementById('preset').value;let h=document.getElementById('smtpHost'),p=document.getElementById('smtpPort');if(v==='brevo'){h.value='smtp-relay.brevo.com';p.value='587'}if(v==='gmail'){h.value='smtp.gmail.com';p.value='587'}if(v==='sendgrid'){h.value='smtp.sendgrid.net';p.value='587';document.getElementById('smtpUser').value='apikey'}if(v==='ses'){h.value='email-smtp.us-east-1.amazonaws.com';p.value='587'}}
+function setUploadTab(tab,el){
+  document.getElementById('uploadTabSingle').classList.remove('active');document.getElementById('uploadTabFile').classList.remove('active');document.getElementById('uploadTabPaste').classList.remove('active');if(el)el.classList.add('active');
+  document.getElementById('uploadSingle').style.display=tab==='single'?'block':'none';
+  document.getElementById('uploadFile').style.display=tab==='file'?'block':'none';
+  document.getElementById('uploadPaste').style.display=tab==='paste'?'block':'none';
+}
+function handleCsvFile(input){
+  let f=input.files[0]; if(!f) return;
+  let reader=new FileReader();
+  reader.onload=function(e){ pendingCsvText=e.target.result; let lines=pendingCsvText.split(/\n/).filter(l=>l.trim()); document.getElementById('csvInfo').textContent=`File: ${f.name} • ${lines.length} lines found. Tick consent and tap Upload.`; toast('File loaded: '+f.name); };
+  reader.readAsText(f);
+}
+async function importCsvFile(){
+  if(!pendingCsvText) return toast('Choose a .csv / .txt file first');
+  if(!document.getElementById('csvConsent').checked) return toast('Tick "ALL opted in" first');
+  let r=await api('/api/contacts/import','POST',{emails:pendingCsvText,consent:true});
+  if(r&&r.ok){ toast(`Uploaded ${r.added} contacts`); }
+  else{
+    let lines=pendingCsvText.split(/\n/); let added=0;
+    lines.forEach(line=>{ let parts=line.split(','); let email=(parts[0]||'').trim().toLowerCase(); let name=(parts[1]||'').trim(); if(email.includes('@') && !email.includes('email') && !localContacts.find(c=>c.email===email)){localContacts.push({id:Date.now()+added,email,name,status:'subscribed',consentDate:new Date().toISOString()});added++;} });
+    localStorage.setItem('kojo_contacts',JSON.stringify(localContacts)); toast(`Uploaded ${added} contacts locally`);
+  }
+  document.getElementById('csvFile').value=''; pendingCsvText=''; document.getElementById('csvInfo').textContent=''; refresh();
+}
 async function saveSmtp(){
   let data={host:document.getElementById('smtpHost').value,port:document.getElementById('smtpPort').value,user:document.getElementById('smtpUser').value,pass:document.getElementById('smtpPass').value,fromName:document.getElementById('smtpFromName').value,fromEmail:document.getElementById('smtpFrom').value,secure:document.getElementById('smtpSecure').value};
   if(!data.host||!data.user||!data.pass||!data.fromEmail) return toast('Fill Host, User, Pass, From Email');
   let r=await api('/api/smtp','POST',data);
   if(r&&r.ok){document.getElementById('smtpMsg').textContent=r.message;document.getElementById('smtpMsg').style.color='#22c55e';document.getElementById('smtpDot').classList.add('on');document.getElementById('smtpText').textContent='SMTP ON';document.getElementById('checkSmtp').textContent='✅ Yes';document.getElementById('fromShow').value=data.fromEmail;toast('SMTP Connected ✅')}
   else{
-    document.getElementById('smtpMsg').textContent='Backend not reachable (Render sleeping?) — Saved locally. Wake Render and try again.';
+    document.getElementById('smtpMsg').textContent='Backend not reachable — Saved locally. Wake Render and try again.';
     document.getElementById('smtpMsg').style.color='#fca5a5';
-    localStorage.setItem('kojo_smtp',JSON.stringify(data)); toast('SMTP saved locally (demo). Start server.js for real sending.'); document.getElementById('smtpDot').classList.add('on'); document.getElementById('smtpText').textContent='SMTP SAVED (Local)';
+    localStorage.setItem('kojo_smtp',JSON.stringify(data)); toast('SMTP saved locally. Start server.js for real sending.'); document.getElementById('smtpDot').classList.add('on'); document.getElementById('smtpText').textContent='SMTP SAVED (Local)';
   }
   refresh();
 }
@@ -160,9 +204,9 @@ async function sendCurrent(){
   let r=await api('/api/send/'+currentCampId,'POST');
   if(r&&r.ok){toast(r.message); }
   else{
-    toast('Backend offline — simulating send locally. Start server.js on Render for real sending.');
+    toast('Backend offline — simulating send locally. Start server.js for real sending.');
     let total = audienceMode==='test'?1:localContacts.filter(c=>c.status==='subscribed').length;
-    if(total===0) return toast('Add a contact first (test with your own email)');
+    if(total===0) return toast('Upload contacts first — use Upload Email / Contact tab above');
     document.getElementById('sendInfo').textContent=`Simulating send to ${total}...`;
     let sent=0; let iv=setInterval(()=>{sent++;document.getElementById('sendBar').style.width=Math.round(sent/total*100)+'%';document.getElementById('sendPct').textContent=Math.round(sent/total*100)+'%';document.getElementById('sendDetail').textContent=`${sent} / ${total} sent`;document.getElementById('sendLog').innerHTML+=`<br>✅ Simulated send ${sent}/${total}`;if(sent>=total){clearInterval(iv);document.getElementById('sendInfo').textContent=`Demo done: ${sent} sent`;toast('Demo send done — connect SMTP + server for real send')}} ,600);
   }
@@ -175,7 +219,9 @@ function renderLocal(){
   let subs=localContacts.filter(c=>c.status==='subscribed');
   document.getElementById('countAll').textContent=subs.length;
   document.getElementById('statSub').textContent=subs.length;
-  document.getElementById('toChips').innerHTML=subs.slice(0,5).map(c=>`<span class="chip">👤 ${c.email} <b onclick="delContact(${c.id})" style="cursor:pointer">×</b></span>`).join('')+(subs.length>5?`<span class="chip">+${subs.length-5} more</span>`:'')||'<span style="color:#9ca3af;font-size:12px">No contacts yet — add your own email to test</span>';
+  document.getElementById('uploadTotal').textContent=localContacts.length;
+  document.getElementById('uploadSub').textContent=subs.length;
+  document.getElementById('toChips').innerHTML=subs.slice(0,5).map(c=>`<span class="chip">👤 ${c.email} <b onclick="delContact(${c.id})" style="cursor:pointer">×</b></span>`).join('')+(subs.length>5?`<span class="chip">+${subs.length-5} more</span>`:'')||'<span style="color:#9ca3af;font-size:12px">No contacts yet — upload in Upload tab above</span>';
   document.getElementById('contactsList').innerHTML=localContacts.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1f2430"><span><b>${c.email}</b><br><span style="color:#9ca3af;font-size:12px">${c.name||''} • ${c.status}</span></span><span><span class="pill sub">${c.status}</span> <button class="btn btn-dark btn-small" onclick="delContact(${c.id})">🗑</button></span></div>`).join('')||'<p style="color:#9ca3af">No contacts</p>';
   document.getElementById('campList').innerHTML=localCampaigns.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1f2430"><div><b>${c.subject}</b><br><span style="color:#9ca3af;font-size:12px">${c.status}</span></div><button class="btn btn-blue btn-small" onclick="currentCampId=${c.id};sendCurrent()">Send →</button></div>`).join('')||'<p style="color:#9ca3af">No campaigns yet</p>';
 }
