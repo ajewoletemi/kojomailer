@@ -1,14 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kojo Mailer Services</title><style>
 *{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}body{margin:0;background:#0b0d12;color:#e5e7eb}
 button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font-family:inherit;outline:none}
-/* TOP BAR - LIKE VIDEO */
 .topbar{background:#12141b;border-bottom:1px solid #26272f;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
 .hamburger{background:#1f2430;color:#fff;width:40px;height:40px;border-radius:10px;font-size:20px;flex-shrink:0}
 .logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:grid;place-items:center;font-size:20px;flex-shrink:0}
 .logo b{font-size:17px}.logo small{display:block;color:#9ca3af;font-size:11px}
 .status{margin-left:auto;display:flex;align-items:center;gap:6px;background:#1a1b23;border:1px solid #26272f;padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:#ef4444}.dot.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
-/* LAYOUT - VIDEO SPLIT */
 .layout{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 64px)}
 .left{background:#14151c;border-right:1px solid #26272f;padding:16px;overflow-y:auto}
 .right{background:#0b0d12;padding:16px;overflow-y:auto}
@@ -24,11 +22,9 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
 .tab{flex:1;padding:9px;border-radius:8px;background:transparent;color:#9ca3af;font-weight:700;font-size:13px}.tab.active{background:#2563eb;color:#fff}
 .progress{height:10px;background:#26272f;border-radius:99px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
 .log{background:#000;border:1px solid #26272f;border-radius:10px;padding:10px;height:220px;overflow:auto;font-family:monospace;font-size:12px;line-height:1.6;color:#a7f3d0}
-.preview{background:#fff;color:#111;border-radius:12px;padding:14px;min-height:180px;font-size:14px}
-.pill{padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800}.pill.sub{background:#14532d;color:#86efac}.pill.unsub{background:#450a0a;color:#fca5a5}
+.pill{padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800}.pill.sub{background:#14532d;color:#86efac}
 .chip{background:#26272f;padding:6px 10px;border-radius:99px;font-size:12px;display:inline-flex;gap:6px;align-items:center;margin:3px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;font-size:13px;display:none;z-index:99;max-width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-/* MOBILE MENU */
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:100}.drawer.open{display:block}.drawer-panel{background:#14151c;width:280px;height:100%;padding:16px}
 .drawer-panel button{width:100%;text-align:left;background:transparent;color:#fff;padding:12px;border-radius:10px;font-size:15px;font-weight:600}.drawer-panel button.active{background:#2563eb}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.left{border-right:none}.right{border-top:1px solid #26272f}}
@@ -46,13 +42,11 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
   <button class="active" onclick="gotoSection('composeSec',this)">✉️ Compose & Send</button>
   <button onclick="gotoSection('smtpSec',this)">⚙️ SMTP Setup</button>
   <button onclick="gotoSection('audienceSec',this)">👥 Audience</button>
-  <button onclick="gotoSection('previewSec',this)">📧 Preview / Inbox</button>
   <button onclick="gotoSection('logsSec',this)">📋 Logs</button>
   <button onclick="toggleDrawer()" style="background:#26272f;margin-top:12px">✕ Close</button>
 </div></div>
 
 <div class="layout">
-<!-- LEFT = VIDEO MAILER PANEL -->
 <div class="left">
   <div class="card" id="smtpSec"><h3>⚙️ SMTP Setup</h3><p>Keys stay on server. Use App Password for Gmail.</p>
     <select class="field" id="preset" onchange="applyPreset()"><option value="">— Choose Preset —</option><option value="brevo">Brevo — smtp-relay.brevo.com</option><option value="gmail">Gmail — smtp.gmail.com</option><option value="sendgrid">SendGrid — smtp.sendgrid.net</option><option value="ses">Amazon SES</option></select>
@@ -73,7 +67,7 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
     <label style="font-size:12px;color:#9ca3af">Subject</label><input class="field" id="campSubject" placeholder="Subject...">
     <label style="font-size:12px;color:#9ca3af">Message</label><textarea class="field" id="campHtml" rows="7" placeholder="Hello,&#10;&#10;Thanks for subscribing...&#10;&#10;Your update here..."></textarea>
     <label style="font-size:12px;color:#9ca3af">Attachment (name only in demo)</label><input class="field" type="file" id="attachFile" onchange="toast('Attachment selected: '+(this.files[0]?.name||''))">
-    <div class="row" style="margin-top:8px"><button class="btn btn-blue" onclick="saveCampaign()">💾 Save</button><button class="btn btn-dark" onclick="previewCamp()">👁 Preview</button></div>
+    <button class="btn btn-blue" style="margin-top:8px" onclick="saveCampaign()">💾 Save Campaign</button>
     <div style="margin-top:10px"><h3 style="margin-bottom:6px">Saved Campaigns</h3><div id="campList"></div></div>
   </div>
 
@@ -88,7 +82,6 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
   <div class="card"><h3>✅ Deliverability</h3><p>Like video — check before send</p><ul style="font-size:13px;line-height:1.9;color:#d1d5db;padding-left:18px;margin:8px 0"><li>SMTP Connected: <b id="checkSmtp">❌ No</b></li><li>SPF / DKIM verified in provider</li><li>Unsubscribe auto-added ✅</li><li>Only opted-in contacts ✅</li><li>Warm up: 50-100/day first</li></ul></div>
 </div>
 
-<!-- RIGHT = VIDEO INBOX / PREVIEW SIDE -->
 <div class="right">
   <div class="card" id="audienceSec"><h3>👥 Audience — Opt-in Only</h3><p>Add only people who opted in</p>
     <div class="row"><input class="field" id="cEmail" placeholder="Email"><input class="field" id="cName" placeholder="Name"></div>
@@ -100,8 +93,6 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
     <div id="contactsList" style="margin-top:10px"></div>
   </div>
 
-  <div class="card" id="previewSec"><h3>📧 Inbox Preview — Like Gmail Side in Video</h3><p>How it looks to receiver</p><div class="preview" id="previewBox"><b>[Subject]</b><p style="color:#666">Click Preview to see your message here...</p></div></div>
-
   <div class="card" id="logsSec"><h3>📋 Live Logs</h3><div class="log" id="sendLog">Waiting... Click Send to start.</div><button class="btn btn-dark" style="margin-top:8px" onclick="refresh()">🔄 Refresh</button></div>
 
   <div class="card"><h3>Stats</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center"><div><b style="font-size:22px" id="statSub">0</b><div style="font-size:12px;color:#9ca3af">Subscribed</div></div><div><b style="font-size:22px" id="statSent">0</b><div style="font-size:12px;color:#9ca3af">Sent</div></div><div><b style="font-size:22px;color:#ef4444" id="statFailed">0</b><div style="font-size:12px;color:#9ca3af">Failed</div></div></div></div>
@@ -110,35 +101,31 @@ button{cursor:pointer;font-family:inherit;border:none}input,select,textarea{font
 </div>
 <div class="toast" id="toast"></div>
 <script>
-// --- LOCAL FALLBACK SO BUTTONS NEVER DIE IF BACKEND IS DOWN ---
 let localContacts = JSON.parse(localStorage.getItem('kojo_contacts')||'[]');
 let localCampaigns = JSON.parse(localStorage.getItem('kojo_camps')||'[]');
-let backendOk = true;
 let audienceMode='all';
 let currentCampId=null;
-
 async function api(p,m,b){
   try{
     let r=await fetch(p,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
     if(!r.ok) throw new Error('HTTP '+r.status);
-    backendOk=true; return await r.json();
-  }catch(e){ backendOk=false; return null; }
+    return await r.json();
+  }catch(e){ return null; }
 }
 function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
 function toggleDrawer(){document.getElementById('drawer').classList.toggle('open')}
 function gotoSection(id,btn){document.querySelectorAll('.drawer-panel button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');toggleDrawer();let el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function setAudience(mode,el){audienceMode=mode;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');renderLocal()}
 function applyPreset(){let v=document.getElementById('preset').value;let h=document.getElementById('smtpHost'),p=document.getElementById('smtpPort');if(v==='brevo'){h.value='smtp-relay.brevo.com';p.value='587'}if(v==='gmail'){h.value='smtp.gmail.com';p.value='587'}if(v==='sendgrid'){h.value='smtp.sendgrid.net';p.value='587';document.getElementById('smtpUser').value='apikey'}if(v==='ses'){h.value='email-smtp.us-east-1.amazonaws.com';p.value='587'}}
-function previewCamp(){let s=document.getElementById('campSubject').value||'[Subject]';let b=document.getElementById('campHtml').value||'Your message...';document.getElementById('previewBox').innerHTML=`<div style="border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:8px"><b>From:</b> ${(document.getElementById('smtpFrom').value||'you@yourdomain.com')} • <b>Subject:</b> ${s}</div><div style="white-space:pre-wrap">${b.replace(/</g,'&lt;')}</div><hr><p style="font-size:12px;color:#888">You received this because you opted in.<br><a href="#">Unsubscribe</a> • Kojo Mailer Services, Lagos, Nigeria</p>`;toast('Preview updated')}
 async function saveSmtp(){
   let data={host:document.getElementById('smtpHost').value,port:document.getElementById('smtpPort').value,user:document.getElementById('smtpUser').value,pass:document.getElementById('smtpPass').value,fromName:document.getElementById('smtpFromName').value,fromEmail:document.getElementById('smtpFrom').value,secure:document.getElementById('smtpSecure').value};
   if(!data.host||!data.user||!data.pass||!data.fromEmail) return toast('Fill Host, User, Pass, From Email');
   let r=await api('/api/smtp','POST',data);
   if(r&&r.ok){document.getElementById('smtpMsg').textContent=r.message;document.getElementById('smtpMsg').style.color='#22c55e';document.getElementById('smtpDot').classList.add('on');document.getElementById('smtpText').textContent='SMTP ON';document.getElementById('checkSmtp').textContent='✅ Yes';document.getElementById('fromShow').value=data.fromEmail;toast('SMTP Connected ✅')}
-  else{ // demo fallback
-    document.getElementById('smtpMsg').textContent='Backend not reachable (Render sleeping?) — Saved locally. Wake Render and try again. Error: '+(r?.error||'Cannot connect to server.js');
+  else{
+    document.getElementById('smtpMsg').textContent='Backend not reachable (Render sleeping?) — Saved locally. Wake Render and try again.';
     document.getElementById('smtpMsg').style.color='#fca5a5';
-    localStorage.setItem('kojo_smtp',JSON.stringify(data)); toast('SMTP saved locally (demo). Start server.js to actually send.'); document.getElementById('smtpDot').classList.add('on'); document.getElementById('smtpText').textContent='SMTP SAVED (Local)';
+    localStorage.setItem('kojo_smtp',JSON.stringify(data)); toast('SMTP saved locally (demo). Start server.js for real sending.'); document.getElementById('smtpDot').classList.add('on'); document.getElementById('smtpText').textContent='SMTP SAVED (Local)';
   }
   refresh();
 }
@@ -165,14 +152,14 @@ async function saveCampaign(){
   let r=await api('/api/campaigns','POST',{subject,html,fromName:document.getElementById('smtpFromName').value});
   if(r&&r.ok){currentCampId=r.campaign.id; toast('Campaign saved. Click Send.');}
   else{ let c={id:Date.now(),subject,html,status:'draft',sent:0,total:0}; localCampaigns.push(c); localStorage.setItem('kojo_camps',JSON.stringify(localCampaigns)); currentCampId=c.id; toast('Campaign saved locally (backend offline)'); }
-  previewCamp(); refresh();
+  refresh();
 }
 async function sendCurrent(){
   if(!currentCampId && localCampaigns.length) currentCampId=localCampaigns[localCampaigns.length-1].id;
   if(!currentCampId){ await saveCampaign(); if(!currentCampId) return; }
   let r=await api('/api/send/'+currentCampId,'POST');
   if(r&&r.ok){toast(r.message); }
-  else{ // demo send simulation so button always works
+  else{
     toast('Backend offline — simulating send locally. Start server.js on Render for real sending.');
     let total = audienceMode==='test'?1:localContacts.filter(c=>c.status==='subscribed').length;
     if(total===0) return toast('Add a contact first (test with your own email)');
@@ -194,7 +181,7 @@ function renderLocal(){
 }
 async function refresh(){
   let s=await api('/api/status');
-  if(s){ // backend mode
+  if(s){
     document.getElementById('statSub').textContent=s.subscribed; document.getElementById('countAll').textContent=s.subscribed; document.getElementById('statSent').textContent=s.job.sent||0; document.getElementById('statFailed').textContent=s.job.failed||0;
     let j=s.job; document.getElementById('sendInfo').textContent=j.active?`Sending ${j.sent}/${j.total} ${j.paused?'(Paused)':''}`:j.total?`Done: ${j.sent} sent`:'Idle';
     document.getElementById('sendBar').style.width=j.total?Math.round((j.sent+j.failed)/j.total*100)+'%':'0%'; document.getElementById('sendPct').textContent=j.total?Math.round((j.sent+j.failed)/j.total*100)+'%':'0%'; document.getElementById('sendDetail').textContent=`${j.sent+j.failed} / ${j.total} sent`;
